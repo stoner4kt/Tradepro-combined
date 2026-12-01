@@ -49,7 +49,7 @@ BEGIN
   IF NOT EXISTS(SELECT 1 FROM auth.users u WHERE u.id=p_user_id) THEN RAISE EXCEPTION 'user not found'; END IF;
   SELECT s.id INTO v_settings_id FROM invoicing.settings s WHERE s.user_id=p_user_id FOR UPDATE;
   IF v_settings_id IS NULL THEN
-    INSERT INTO invoicing.settings(user_id) VALUES(p_user_id) ON CONFLICT(user_id) DO NOTHING;
+    INSERT INTO invoicing.settings AS s(user_id) VALUES(p_user_id) ON CONFLICT(user_id) DO NOTHING;
     SELECT s.id INTO v_settings_id FROM invoicing.settings s WHERE s.user_id=p_user_id FOR UPDATE;
   END IF;
   SELECT CASE WHEN p_kind='quote' THEN coalesce(s.next_quote_number,1) ELSE coalesce(s.next_invoice_number,1) END,
