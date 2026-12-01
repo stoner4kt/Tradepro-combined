@@ -41,7 +41,7 @@ CREATE OR REPLACE FUNCTION invoicing.mint_document_number(p_user_id uuid,p_kind 
 RETURNS TABLE(id uuid,number text)
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, invoicing
-AS $
+AS $$
 #variable_conflict use_column
 DECLARE v_settings_id uuid; v_counter bigint; v_prefix text; v_doc_id uuid;
 BEGIN
