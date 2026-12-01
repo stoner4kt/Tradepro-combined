@@ -10,7 +10,7 @@ This branch contains the broad implementation tranche from the go-live brief. It
 
 | Area | Work included | Verification status |
 |---|---|---|
-| Database security | Migrations 0007–0016: privilege lockdown, RLS policy wrapping/indexes, auth/rate-limit support, invoicing state machine, privileged RPC hardening, scheduled claims, public share details and email lifecycle support | Clean local Supabase migration/diagnostic job is still running; not applied to any remote project |
+| Database security | Migrations 0007–0016: privilege lockdown, RLS policy wrapping/indexes, auth/rate-limit support, invoicing state machine, privileged RPC hardening, scheduled claims, public share details, email lifecycle support and per-tenant client email uniqueness | Added clean-database migration job plus service-role RPC smoke coverage; CI/local execution remains to be confirmed |
 | Authentication | HttpOnly 8-hour session cookie, SameSite=Lax, Secure in production, CSRF origin/referer + JSON + `X-TradePro`, logout/logout-all and token-version revocation | Server typecheck and unit tests passed in dependency-remediation workflow |
 | Auth lifecycle | Email verification, resend, forgot/reset password, password change, generic account-enumeration responses and password policy checks | Code and route tests included; live Resend delivery not tested |
 | Rate limiting | Postgres-backed IP/email buckets for auth, per-user authenticated request quota, public share/webhook/widget limits and per-tenant email caps | Unit/route checks included; live concurrency and production load not tested |
@@ -27,7 +27,7 @@ This branch contains the broad implementation tranche from the go-live brief. It
 ## Remaining work and launch blockers
 
 1. **Tenant-isolation sign-off:** complete a table-by-table review of every CRM, ReviewFlow and Invoicing read/write path; run two-tenant negative tests against staging; inspect RLS policies and grants on the actual Supabase project.
-2. **Public capture:** optional Cloudflare Turnstile verification and a complete acknowledgement-email opt-out/compliance pass remain outstanding.
+2. **Widget capture:** the legacy Worker `POST /api/capture/public` route, business-email owner lookup and capture-secret-as-email fallback have been removed. The embedded widget continues to use the `capture-lead` Edge Function with widget-key and origin validation. Turnstile verification and a complete acknowledgement-email opt-out/compliance pass remain outstanding.
 3. **Pagination and scale:** list endpoints still need consistent cursor/limit pagination and load testing.
 4. **UX scope:** onboarding checklist, full mobile-card treatment across all major lists, complete accessibility audit, global toast/confirmation consistency and final app-shell polish remain partial.
 5. **Legal:** the Privacy and Terms pages are clearly marked draft placeholders. Replace them with reviewed legal copy and verified contact details before launch.
@@ -49,6 +49,13 @@ Production startup now fails closed unless the required secrets and origins are 
 Set matching Supabase Edge Function secrets separately, including `SUPABASE_SERVICE_ROLE_KEY`, `INTEGRATION_SECRET`, `RESEND_WEBHOOK_SECRET` and `X_API_KEY`. The Worker-side `SV_API_KEY` is forwarded as `x-api-key`.
 
 The Pages app and API must use custom HTTPS domains on the same registrable domain for the SameSite=Lax cookie model.
+
+## RPC and capture follow-up
+
+- Migration 0011 now uses `#variable_conflict use_column` at the start of `mint_document_number`, qualifies its table references, and the invoicing Edge Function calls the schema-scoped `mint_document_number` RPC while accepting PostgREST's array result shape.
+- Migration 0016 adds a partial unique index on `(user_id, lower(email))` for non-empty email addresses. `convert_lead_to_client` locks the lead, reuses a client matching that tenant/email, and returns an existing project on repeated conversion.
+- `supabase/tests/rpc_smoke.sql` exercises invoice and quote numbering twice each and converts a lead twice under `service_role`, asserting distinct numbers and stable client/project IDs with exactly one matching client. CI runs this after `supabase db reset`.
+- The Worker public capture endpoint and its `CAPTURE_SECRET` / `REQUIRE_CAPTURE_SECRET` configuration have been removed. Private capture listing endpoints remain; the embeddable widget continues through `capture-lead`.
 
 ## Migration order and safety
 
