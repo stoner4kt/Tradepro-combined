@@ -33,7 +33,7 @@ BEGIN
   IF nullif(trim(v_lead.email),'') IS NOT NULL THEN
     INSERT INTO public.clients(user_id,first_name,last_name,email,phone)
     VALUES(v_lead.user_id,v_lead.first_name,v_lead.last_name,v_lead.email,v_lead.phone)
-    ON CONFLICT (user_id, lower(email))
+    ON CONFLICT (user_id, (lower(email)))
       WHERE coalesce(email, '') <> ''
     DO NOTHING;
 
