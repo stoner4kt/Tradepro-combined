@@ -83,15 +83,6 @@ export const projectCreateSchema = z.object({
 
 export const projectUpdateSchema = projectCreateSchema.partial();
 
-export const captureSchema = z.object({
-  email,
-  fullName: z.string().max(120).optional().default(''),
-  phone: z.string().max(40).optional().default(''),
-  message: z.string().max(2000).optional().default(''),
-  captureSource: z.enum(['website', 'landing', 'widget', 'promo', 'other']).optional().default('website'),
-  businessEmail: z.string().optional().default(''),
-});
-
 export const settingsUpdateSchema = z.object({
   businessName: z.string().max(160).optional(),
   businessType: z.enum(BUSINESS_TYPES).optional(),
