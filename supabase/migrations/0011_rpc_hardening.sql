@@ -50,7 +50,7 @@ BEGIN
   SELECT s.id INTO v_settings_id FROM invoicing.settings s WHERE s.user_id=p_user_id FOR UPDATE;
   IF v_settings_id IS NULL THEN
     INSERT INTO invoicing.settings(user_id) VALUES(p_user_id) ON CONFLICT(user_id) DO NOTHING;
-    SELECT id INTO v_settings_id FROM invoicing.settings WHERE user_id=p_user_id FOR UPDATE;
+    SELECT s.id INTO v_settings_id FROM invoicing.settings s WHERE s.user_id=p_user_id FOR UPDATE;
   END IF;
   SELECT CASE WHEN p_kind='quote' THEN coalesce(s.next_quote_number,1) ELSE coalesce(s.next_invoice_number,1) END,
          CASE WHEN p_kind='quote' THEN coalesce(nullif(s.quote_prefix,''),'QT-') ELSE coalesce(nullif(s.invoice_prefix,''),'INV-') END
