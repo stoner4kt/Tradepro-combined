@@ -10,7 +10,7 @@ This branch contains the broad implementation tranche from the go-live brief. It
 
 | Area | Work included | Verification status |
 |---|---|---|
-| Database security | Migrations 0007–0015: privilege lockdown, RLS policy wrapping/indexes, auth/rate-limit support, invoicing state machine, privileged RPC hardening, scheduled claims, public share details and email lifecycle support | Clean local Supabase migration/diagnostic job is still running; not applied to any remote project |
+| Database security | Migrations 0007–0016: privilege lockdown, RLS policy wrapping/indexes, auth/rate-limit support, invoicing state machine, privileged RPC hardening, scheduled claims, public share details and email lifecycle support | Clean local Supabase migration/diagnostic job is still running; not applied to any remote project |
 | Authentication | HttpOnly 8-hour session cookie, SameSite=Lax, Secure in production, CSRF origin/referer + JSON + `X-TradePro`, logout/logout-all and token-version revocation | Server typecheck and unit tests passed in dependency-remediation workflow |
 | Auth lifecycle | Email verification, resend, forgot/reset password, password change, generic account-enumeration responses and password policy checks | Code and route tests included; live Resend delivery not tested |
 | Rate limiting | Postgres-backed IP/email buckets for auth, per-user authenticated request quota, public share/webhook/widget limits and per-tenant email caps | Unit/route checks included; live concurrency and production load not tested |
@@ -52,9 +52,9 @@ The Pages app and API must use custom HTTPS domains on the same registrable doma
 
 ## Migration order and safety
 
-Apply pending migrations in numeric order through 0015, only after reviewing the current remote migration history. In particular, migration 0007 changes schema/table/function privileges. Do not apply it to production until the service-role access model for every Worker and Edge Function has been checked.
+Apply pending migrations in numeric order through 0016, only after reviewing the current remote migration history. In particular, migration 0007 changes schema/table/function privileges. Do not apply it to production until the service-role access model for every Worker and Edge Function has been checked.
 
-The CI workflow now boots a disposable local Supabase stack, applies migrations from a clean database and runs `supabase/tests/security_checks.sql`. That local run is separate from the connected production project. No remote Supabase migration or Cloudflare deployment has been performed from this branch.
+The CI workflow boots a disposable local Supabase stack, applies migrations from a clean database, runs `supabase/tests/rpc_smoke.sql` as `service_role` (two invoice numbers, two quote numbers and two lead conversions), and runs `supabase/tests/security_checks.sql`. That local run is separate from the connected production project. No remote Supabase migration or Cloudflare deployment has been performed from this branch.
 
 ## Verification record
 
