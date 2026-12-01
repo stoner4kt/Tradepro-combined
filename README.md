@@ -22,7 +22,7 @@ See **[SETUP-GUIDE.md](./SETUP-GUIDE.md)** for setup and **[docs/GO-LIVE.md](./d
 - Browser sessions use an HttpOnly cookie; the dashboard sends credentialed JSON requests with `X-TradePro` and an exact `APP_ORIGIN` CSRF check. Production bearer tokens are disabled.
 - Authentication tokens, Postgres-backed rate limits, email opt-outs and scheduled claims are stored in Postgres. Auth endpoints fail closed when the limiter is unavailable; other limits follow their documented policy.
 - Cloudflare Cron runs review claims every 5 minutes, invoice reminder/overdue work every 15 minutes, and daily cleanup/deep health at 03:00 UTC.
-- Apply new migrations `0007`–`0015` in order in staging only. See `docs/HARDENING-PR.md` for implementation status and unverified items.
+- Apply new migrations `0007`–`0016` in order in staging only. See `docs/HARDENING-PR.md` for implementation status and unverified items.
 - Deploy edge functions with `npm run deploy:functions`; use `bash scripts/smoke-functions.sh` against staging to detect accidental Supabase JWT gateway enforcement.
 
 ## Repository layout
