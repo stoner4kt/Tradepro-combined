@@ -65,6 +65,11 @@ jobs:
         run: supabase start --exclude studio,mailpit,edge-runtime
       - name: Apply all migrations from a clean database
         run: supabase db reset
+      - name: Smoke-test privileged RPCs as service_role
+        run: |
+          DB_URL="$(supabase status -o env | grep '^DB_URL=' | cut -d '=' -f2- | tr -d '"')"
+          test -n "$DB_URL"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rpc_smoke.sql
       - name: Run tenant privilege and RLS diagnostics
         shell: bash
         run: |
