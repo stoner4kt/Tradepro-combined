@@ -262,7 +262,6 @@ npx wrangler secret put JWT_SECRET            # used to sign CRM tokens
 npx wrangler secret put SUPABASE_SERVICE_KEY  # service-role key
 npx wrangler secret put RESEND_API_KEY        # for lead/project emails
 npx wrangler secret put RESEND_FROM_EMAIL     # optional (defaults to onboarding@resend.dev)
-npx wrangler secret put CAPTURE_SECRET        # optional — only if you protect /api/capture
 # Integration secret — MUST equal the edge function INTEGRATION_SECRET:
 npx wrangler secret put REVIEWFLOW_SECRET
 # Invoicing — same INTEGRATION_SECRET; only needed if you don't set
@@ -298,7 +297,6 @@ Health check: `GET https://<worker>.workers.dev/api/health` should return
 | `RESEND_API_KEY` | secret | for email |
 | `RESEND_FROM_EMAIL` / `RESEND_REPLY_TO` | secret | optional overrides |
 | `CORS_ORIGIN` | dashboard vars | yes |
-| `CAPTURE_SECRET` / `REQUIRE_CAPTURE_SECRET` | secret/s | optional |
 | `JWT_EXPIRES_IN` | secret/vars | optional (default 7d) |
 
 ---
@@ -414,7 +412,7 @@ Cron execution in staging before production.
 
 ## Go-live hardening addendum (review branch)
 
-The original five-migration setup above describes the initial merged schema only. The hardening branch adds migrations 0007–0015. For a fresh or staging database, apply all migrations in numeric order; for an existing production database, review the current migration history and apply only pending files after a backup/rollback review:
+The original five-migration setup above describes the initial merged schema only. The hardening branch adds migrations 0007–0016. For a fresh or staging database, apply all migrations in numeric order; for an existing production database, review the current migration history and apply only pending files after a backup/rollback review:
 
 - 0007 security privilege lockdown
 - 0008 RLS policy wrapping and indexes
@@ -425,6 +423,7 @@ The original five-migration setup above describes the initial merged schema only
 - 0013 public document details
 - 0014 invoice reminder claims
 - 0015 auth and email lifecycle support
+- 0016 per-tenant client email uniqueness and idempotent lead conversion
 
 Never edit or re-run migrations 0001–0006 on a database where they have already been applied.
 
