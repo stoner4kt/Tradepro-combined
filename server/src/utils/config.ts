@@ -56,10 +56,6 @@ export const config = {
     configured: Boolean(process.env.RESEND_API_KEY),
   },
 
-  captureSecret: process.env.CAPTURE_SECRET || '',
-  // When empty, the capture endpoint is open (like a public form).
-  requireCaptureSecret: bool(process.env.REQUIRE_CAPTURE_SECRET, false),
-
   // ReviewFlow integration (merged deploy). In this repository ReviewFlow's
   // edge functions live on the SAME Supabase project as the CRM, so
   // REVIEWFLOW_URL is typically identical to SUPABASE_URL. REVIEWFLOW_SECRET
