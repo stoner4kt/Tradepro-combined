@@ -41,22 +41,23 @@ CREATE OR REPLACE FUNCTION invoicing.mint_document_number(p_user_id uuid,p_kind 
 RETURNS TABLE(id uuid,number text)
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, invoicing
-AS $$
+AS $
+#variable_conflict use_column
 DECLARE v_settings_id uuid; v_counter bigint; v_prefix text; v_doc_id uuid;
 BEGIN
   IF p_kind NOT IN ('quote','invoice') THEN RAISE EXCEPTION 'invalid document kind'; END IF;
-  IF NOT EXISTS(SELECT 1 FROM auth.users WHERE auth.users.id=p_user_id) THEN RAISE EXCEPTION 'user not found'; END IF;
-  SELECT id INTO v_settings_id FROM invoicing.settings WHERE user_id=p_user_id FOR UPDATE;
+  IF NOT EXISTS(SELECT 1 FROM auth.users u WHERE u.id=p_user_id) THEN RAISE EXCEPTION 'user not found'; END IF;
+  SELECT s.id INTO v_settings_id FROM invoicing.settings s WHERE s.user_id=p_user_id FOR UPDATE;
   IF v_settings_id IS NULL THEN
     INSERT INTO invoicing.settings(user_id) VALUES(p_user_id) ON CONFLICT(user_id) DO NOTHING;
     SELECT id INTO v_settings_id FROM invoicing.settings WHERE user_id=p_user_id FOR UPDATE;
   END IF;
-  SELECT CASE WHEN p_kind='quote' THEN coalesce(next_quote_number,1) ELSE coalesce(next_invoice_number,1) END,
-         CASE WHEN p_kind='quote' THEN coalesce(nullif(quote_prefix,''),'QT-') ELSE coalesce(nullif(invoice_prefix,''),'INV-') END
-    INTO v_counter,v_prefix FROM invoicing.settings WHERE id=v_settings_id;
-  INSERT INTO invoicing.documents(user_id,kind,number,status) VALUES(p_user_id,p_kind,v_prefix||v_counter::text,'draft') RETURNING id INTO v_doc_id;
-  IF p_kind='quote' THEN UPDATE invoicing.settings SET next_quote_number=v_counter+1 WHERE id=v_settings_id;
-  ELSE UPDATE invoicing.settings SET next_invoice_number=v_counter+1 WHERE id=v_settings_id; END IF;
+  SELECT CASE WHEN p_kind='quote' THEN coalesce(s.next_quote_number,1) ELSE coalesce(s.next_invoice_number,1) END,
+         CASE WHEN p_kind='quote' THEN coalesce(nullif(s.quote_prefix,''),'QT-') ELSE coalesce(nullif(s.invoice_prefix,''),'INV-') END
+    INTO v_counter,v_prefix FROM invoicing.settings s WHERE s.id=v_settings_id;
+  INSERT INTO invoicing.documents AS d(user_id,kind,number,status) VALUES(p_user_id,p_kind,v_prefix||v_counter::text,'draft') RETURNING d.id INTO v_doc_id;
+  IF p_kind='quote' THEN UPDATE invoicing.settings s SET next_quote_number=v_counter+1 WHERE s.id=v_settings_id;
+  ELSE UPDATE invoicing.settings s SET next_invoice_number=v_counter+1 WHERE s.id=v_settings_id; END IF;
   RETURN QUERY SELECT v_doc_id,v_prefix||v_counter::text;
 END $$;
 REVOKE ALL ON FUNCTION invoicing.mint_document_number(uuid,text) FROM PUBLIC,anon,authenticated;
