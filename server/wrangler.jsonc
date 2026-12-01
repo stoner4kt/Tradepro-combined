@@ -57,7 +57,6 @@
 //   RESEND_FROM_EMAIL      verified sending-domain address (required)
 //   SV_API_KEY             32+ random chars when invoicing is enabled (Worker-side)
 //   X_API_KEY              matching 32+ random chars in Supabase Edge Function secrets
-//   CAPTURE_SECRET         optional; only used when REQUIRE_CAPTURE_SECRET=true
 //
 // Set ALLOW_BEARER_AUTH=false in production. Never put secrets in this file or
 // commit them to GitHub. The Supabase Edge Function secrets must be set in the
