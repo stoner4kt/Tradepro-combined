@@ -16,7 +16,8 @@ DECLARE
 BEGIN
   SELECT l.* INTO v_lead
   FROM public.leads l
-  WHERE l.id=p_lead_id AND l.user_id=p_user_id;
+  WHERE l.id=p_lead_id AND l.user_id=p_user_id
+  FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'lead not found'; END IF;
 
   -- A previous conversion is authoritative even for leads without an email.
