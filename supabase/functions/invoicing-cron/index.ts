@@ -26,7 +26,7 @@ import { fmtMoney, formatDate } from "../_shared/core/money.ts";
 
 function checkCronSecret(req: Request): boolean {
   const expected = Deno.env.get("CRON_SECRET") || "";
-  const header = req.headers.get("Authorization")?.replace(/^Bearer\\s+/i, "") || "";
+  const header = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") || "";
   const apikey = req.headers.get("x-app-apikey") || "";
   return expected.length >= 32 && (timingSafeEqual(expected,header) || timingSafeEqual(expected,apikey));
 }
