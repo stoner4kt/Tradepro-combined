@@ -307,7 +307,12 @@ export class AuthService {
   async login(input: { email: string; password: string }): Promise<AuthResult> {
     if (this.admin) {
       try {
-        const { data, error } = await this.admin.auth.signInWithPassword({
+        // Never sign in on the service-role client: Supabase stores the user
+        // session on that client and subsequent privileged RPCs lose service_role.
+        const verifier = createClient(config.supabase.url, config.supabase.anonKey, {
+          auth: { autoRefreshToken: false, persistSession: false },
+        });
+        const { data, error } = await verifier.auth.signInWithPassword({
           email: input.email.toLowerCase().trim(),
           password: input.password,
         });
@@ -358,7 +363,12 @@ export class AuthService {
     const policy=await this.passwordPolicyError(newPassword);if(policy)return null;
     const user=await this.local.findById(userId);if(!user)return null;
     if(this.admin){
-      const {error:authError}=await this.admin.auth.signInWithPassword({email:user.email,password:currentPassword});
+      // Reauthenticate with an isolated anon client. The service-role admin
+      // client must retain its privileged session for increment_token_version.
+      const verifier = createClient(config.supabase.url, config.supabase.anonKey, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const {error:authError}=await verifier.auth.signInWithPassword({email:user.email,password:currentPassword});
       if(authError)return null;
       const {error}=await this.admin.auth.admin.updateUserById(userId,{password:newPassword});
       if(error)return null;
