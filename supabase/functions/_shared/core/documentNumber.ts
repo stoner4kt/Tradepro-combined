@@ -26,15 +26,16 @@ export async function newDocumentId(
   const started = Date.now();
   for (;;) {
     try {
-      const { data, error } = await admin.rpc("invoicing.mint_document_number", {
+      const { data, error } = await admin.rpc("mint_document_number", {
         p_user_id: userId,
         p_kind: kind,
       });
       if (error) throw error;
-      if (data && (data as { id?: string; number?: string }).id) {
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row && (row as { id?: string; number?: string }).id) {
         return {
-          id: String((data as { id: string }).id),
-          number: String((data as { number: string }).number),
+          id: String((row as { id: string }).id),
+          number: String((row as { number: string }).number),
         };
       }
       throw new Error("mint_document_number returned no row");
