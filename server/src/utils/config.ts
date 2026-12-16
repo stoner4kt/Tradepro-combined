@@ -42,21 +42,21 @@ export const config = {
   cookieDomain: envValue('COOKIE_DOMAIN'),
   cronSecret: envValue('CRON_SECRET'),
 
-  jwtSecret: process.env.JWT_SECRET || '',
+  jwtSecret: envValue('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
 
   supabase: {
-    url: process.env.SUPABASE_URL || '',
-    anonKey: process.env.SUPABASE_ANON_KEY || '',
-    serviceKey: process.env.SUPABASE_SERVICE_KEY || '',
+    url: envValue('SUPABASE_URL'),
+    anonKey: envValue('SUPABASE_ANON_KEY'),
+    serviceKey: envValue('SUPABASE_SERVICE_KEY'),
     configured: isSupabaseConfigured(),
   },
 
   resend: {
-    apiKey: process.env.RESEND_API_KEY || '',
-    fromEmail: process.env.RESEND_FROM_EMAIL || 'TradePro CRM <onboarding@resend.dev>',
-    replyTo: process.env.RESEND_REPLY_TO || '',
-    webhookSecret: process.env.RESEND_WEBHOOK_SECRET || '',
+    apiKey: envValue('RESEND_API_KEY'),
+    fromEmail: envValue('RESEND_FROM_EMAIL') || 'TradePro CRM <onboarding@resend.dev>',
+    replyTo: envValue('RESEND_REPLY_TO'),
+    webhookSecret: envValue('RESEND_WEBHOOK_SECRET'),
     configured: Boolean(envValue('RESEND_API_KEY') && envValue('RESEND_FROM_EMAIL') && !envValue('RESEND_FROM_EMAIL').toLowerCase().includes('@resend.dev')),
   },
 
@@ -67,10 +67,10 @@ export const config = {
   // INTEGRATION_SECRET env is accepted as an alias.
   reviewflow: {
     // The Supabase project URL — edge functions live under /functions/v1.
-    url: process.env.REVIEWFLOW_URL || process.env.REVIEWFLOW_SUPABASE_URL || process.env.SUPABASE_URL || '',
-    secret: process.env.REVIEWFLOW_SECRET || process.env.INTEGRATION_SECRET || '',
+    url: envValue('REVIEWFLOW_URL') || envValue('REVIEWFLOW_SUPABASE_URL') || envValue('SUPABASE_URL'),
+    secret: envValue('REVIEWFLOW_SECRET') || envValue('INTEGRATION_SECRET'),
     // Feature flag — outbound notifications only fire when a URL + secret are set.
-    enabled: Boolean((process.env.REVIEWFLOW_URL || process.env.REVIEWFLOW_SUPABASE_URL || process.env.SUPABASE_URL) && (process.env.REVIEWFLOW_SECRET || process.env.INTEGRATION_SECRET)),
+    enabled: Boolean((envValue('REVIEWFLOW_URL') || envValue('REVIEWFLOW_SUPABASE_URL') || envValue('SUPABASE_URL')) && (envValue('REVIEWFLOW_SECRET') || envValue('INTEGRATION_SECRET'))),
     // Send review email automatically when a CRM project is completed.
     autoSend: bool(process.env.REVIEWFLOW_AUTO_SEND, true),
   },
@@ -83,13 +83,13 @@ export const config = {
   // its own secret); SV_API_KEY is forwarded as x-api-key for the pdf/view/
   // download share endpoints.
   invoicing: {
-    url: process.env.INVOICING_URL || process.env.INVOICING_SUPABASE_URL || process.env.SUPABASE_URL || '',
-    secret: process.env.INVOICING_SECRET || process.env.INTEGRATION_SECRET || '',
+    url: envValue('INVOICING_URL') || envValue('INVOICING_SUPABASE_URL') || envValue('SUPABASE_URL'),
+    secret: envValue('INVOICING_SECRET') || envValue('INTEGRATION_SECRET'),
     // Second factor for "active" true share endpoints (pdf/view/download).
-    svApiKey: process.env.SV_API_KEY || process.env.SV_API_KEY_ALT || '',
+    svApiKey: envValue('SV_API_KEY') || envValue('SV_API_KEY_ALT'),
     // Feature flag — the combined dashboard routes 404 when not configured
     // (same behaviour as the Reviews tab), so a pure-CRM deploy is unaffected.
-    enabled: Boolean(process.env.INVOICING_URL && (process.env.INVOICING_SECRET || process.env.INTEGRATION_SECRET)),
+    enabled: Boolean(envValue('INVOICING_URL') && (envValue('INVOICING_SECRET') || envValue('INTEGRATION_SECRET'))),
   },
 };
 
