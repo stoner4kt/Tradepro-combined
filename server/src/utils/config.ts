@@ -57,7 +57,7 @@ export const config = {
     fromEmail: process.env.RESEND_FROM_EMAIL || 'TradePro CRM <onboarding@resend.dev>',
     replyTo: process.env.RESEND_REPLY_TO || '',
     webhookSecret: process.env.RESEND_WEBHOOK_SECRET || '',
-    configured: Boolean(process.env.RESEND_API_KEY),
+    configured: Boolean(envValue('RESEND_API_KEY') && envValue('RESEND_FROM_EMAIL') && !envValue('RESEND_FROM_EMAIL').toLowerCase().includes('@resend.dev')),
   },
 
   // ReviewFlow integration (merged deploy). In this repository ReviewFlow's
@@ -118,7 +118,7 @@ export function productionConfigErrors(): string[] {
   if (!config.isProduction) return [];
   const required = [
     'JWT_SECRET', 'SUPABASE_URL', 'SUPABASE_SERVICE_KEY',
-    'SUPABASE_ANON_KEY', 'CORS_ORIGIN', 'APP_ORIGIN', 'API_ORIGIN', 'RESEND_API_KEY', 'RESEND_FROM_EMAIL',
+    'SUPABASE_ANON_KEY', 'CORS_ORIGIN', 'APP_ORIGIN', 'API_ORIGIN',
     'CRON_SECRET', 'COOKIE_DOMAIN',
   ];
   const missing = required.filter((key) => !envValue(key));
@@ -132,7 +132,6 @@ export function productionConfigErrors(): string[] {
   if (envValue('CRON_SECRET').length < 32) errors.push('CRON_SECRET must be at least 32 characters');
   if (envValue('INVOICING_URL') && envValue('INVOICING_SECRET').length < 32) errors.push('INVOICING_SECRET must be at least 32 characters when Invoicing is enabled');
   if (envValue('INVOICING_URL') && envValue('SV_API_KEY').length < 32) errors.push('SV_API_KEY must be at least 32 characters when Invoicing is enabled');
-  if (!envValue('RESEND_WEBHOOK_SECRET').startsWith('whsec_')) errors.push('RESEND_WEBHOOK_SECRET must be a Resend Svix signing secret');
   const secret = envValue('JWT_SECRET');
   if (secret.length < 32 || secret === 'dev-secret-change-me-in-production') {
     errors.push('JWT_SECRET must be at least 32 characters and not a development default');
@@ -152,9 +151,5 @@ export function productionConfigErrors(): string[] {
   const cookieDomain = envValue('COOKIE_DOMAIN');
   try { const parsed = new URL(appOrigin); if (parsed.protocol !== 'https:' || parsed.origin !== appOrigin) errors.push('APP_ORIGIN must be one exact HTTPS origin'); } catch { errors.push('APP_ORIGIN must be one exact HTTPS origin'); }
   try { const api = new URL(apiOrigin); const app = new URL(appOrigin); const cookieHost = cookieDomain.startsWith('.') ? cookieDomain.slice(1) : cookieDomain; const covered = (host: string) => Boolean(cookieHost) && (host === cookieHost || host.endsWith('.' + cookieHost)); if (api.protocol !== 'https:' || api.origin !== apiOrigin || !covered(app.hostname) || !covered(api.hostname)) errors.push('APP_ORIGIN and API_ORIGIN must be HTTPS hosts covered by COOKIE_DOMAIN'); } catch { errors.push('API_ORIGIN must be one exact HTTPS origin'); }
-  if (envValue('RESEND_FROM_EMAIL').toLowerCase().includes('@resend.dev')) errors.push('RESEND_FROM_EMAIL must use your verified sending domain');
-  if (envValue('RESEND_API_KEY') && !envValue('RESEND_WEBHOOK_SECRET')) {
-    errors.push('RESEND_WEBHOOK_SECRET is required when Resend is enabled');
-  }
   return errors;
 }
